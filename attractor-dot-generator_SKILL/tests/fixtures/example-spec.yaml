@@ -1,0 +1,134 @@
+name: task-management
+description: Task management system for daily planning
+model: claude-opus-4
+timeout: "2400000"
+
+patterns:
+  - blazor-visibility
+  - api-contracts
+  - razor-syntax
+  - mudblazor-bindings
+  - entity-ownership
+  - handler-dependencies
+  - dto-properties
+  - type-ambiguity
+
+phases:
+  - name: Infrastructure
+    stages:
+      - id: framework_audit
+        label: Framework Audit
+        prompt: |
+          Audit framework compatibility.
+          Check MudBlazor version, .NET 9 APIs, EF Core version.
+          Output: AUDIT_COMPLETE
+      - id: config_validation
+        label: Config Validation
+        prompt: |
+          Validate configuration files.
+          Check connection strings, environment settings.
+          Output: CONFIG_VALID
+      - id: test_infra
+        label: Test Infrastructure
+        prompt: |
+          Set up test infrastructure.
+          Create WebApplicationFactory, test database.
+          Output: TEST_INFRA_READY
+
+  - name: Domain Entities
+    stages:
+      - id: enums
+        label: Enums & Value Objects
+        prompt: |
+          Create domain enums: TaskStatus, TaskPriority.
+          Output: ENUMS_CREATED
+      - id: entities_core
+        label: Core Entities
+        prompt: |
+          Create core domain entities: PlannerTask, TaskList.
+          Include IAuditable, ISoftDeletable interfaces.
+          Output: ENTITIES_CREATED
+      - id: interfaces
+        label: Repository Interfaces
+        prompt: |
+          Create repository interfaces for all entities.
+          Output: INTERFACES_CREATED
+
+  - name: Database
+    stages:
+      - id: ef_setup
+        label: EF Core Setup
+        prompt: |
+          Configure ApplicationDbContext with entity configurations.
+          Output: EF_CONFIGURED
+      - id: ef_migration
+        label: Migration
+        prompt: |
+          Create and apply EF migration.
+          Verify all tables created.
+          Output: MIGRATION_APPLIED
+
+  - name: CQRS Handlers
+    stages:
+      - id: task_commands
+        label: Task Commands
+        prompt: |
+          Create CQRS commands: CreateTask, UpdateTask, CompleteTask, ArchiveTask, DeleteTask.
+          Use MediatR. Return Envelope<T>.
+          Output: COMMANDS_CREATED
+      - id: task_queries
+        label: Task Queries
+        prompt: |
+          Create CQRS queries: GetTasks, GetTaskById, GetTasksByStatus.
+          Output: QUERIES_CREATED
+
+  - name: API Controllers
+    stages:
+      - id: controller_tasks
+        label: Tasks Controller
+        prompt: |
+          Create TasksController with kebab-case routes.
+          All endpoints return Envelope<T>.
+          [ApiVersion("1.0")]
+          Output: CONTROLLER_CREATED
+
+  - name: Blazor UI
+    stages:
+      - id: task_list_page
+        label: Task List Page
+        prompt: |
+          Create task list Blazor page with MudBlazor.
+          Show all tasks, filter by status, sort by date.
+          Output: PAGE_CREATED
+      - id: task_editor
+        label: Task Editor
+        prompt: |
+          Create task editor component.
+          Create/edit form with validation.
+          Output: EDITOR_CREATED
+
+  - name: Testing
+    stages:
+      - id: unit_tests
+        label: Unit Tests
+        prompt: |
+          Create unit tests for all CQRS handlers.
+          Output: UNIT_TESTS_CREATED
+      - id: integration_tests
+        label: Integration Tests
+        prompt: |
+          Create integration tests for all API endpoints.
+          Output: INTEGRATION_TESTS_CREATED
+      - id: specflow_tests
+        label: SpecFlow Tests
+        prompt: |
+          Create SpecFlow BDD tests implementing all scenarios.
+          Output: SPECFLOW_TESTS_CREATED
+
+build_config:
+  review_retry_target: task_commands
+  build_fix_max_visits: 3
+
+preamble_extra: |
+  This is a task management module integrated into SingleClientTemplate.
+  Follow template conventions for DI, routing, and state management.
